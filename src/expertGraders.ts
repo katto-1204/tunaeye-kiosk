@@ -149,8 +149,8 @@ export async function enableExpertTotp(graderId: string, secret: string, verific
   const current = await ensureSeededExpertGraders()
   const grader = current.find(item => item.id === graderId)
   if (!grader) throw new Error('Expert grader not found.')
-  if (!verifyTotpCode(secret, verificationCode, 1)) {
-    throw new Error('The 6-digit authenticator code did not match. Check your phone clock and try again.')
+  if (!verifyTotpCode(secret, verificationCode, 2)) {
+    throw new Error(`Code did not match. Ensure this device’s clock (${new Date().toLocaleString()}) matches your authenticator phone’s real date & time.`)
   }
   const cleanSecret = secret.toUpperCase().replace(/[^A-Z2-7]/g, '')
   const recoveryCodeHashes = recoveryCodes.map(code => hashRecoveryCode(code, grader.salt))
@@ -171,7 +171,7 @@ export async function verifyExpertSecondFactor(graderId: string, codeInput: stri
   if (!grader.totpEnabled || !grader.totpSecret) return { ok: true }
   const trimmed = codeInput.trim()
   if (!trimmed) return { ok: false, error: `Enter the 6-digit offline 2FA code (or a recovery code) for ${grader.name}.` }
-  if (verifyTotpCode(grader.totpSecret, trimmed, 1)) {
+  if (verifyTotpCode(grader.totpSecret, trimmed, 2)) {
     return { ok: true, method: 'totp' }
   }
   const candidateHash = hashRecoveryCode(trimmed, grader.salt)

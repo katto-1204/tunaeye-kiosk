@@ -141,7 +141,7 @@ export function generateTotpCode(secret: string, timeMs = Date.now(), stepSecond
   return String(binary % 1_000_000).padStart(6, '0')
 }
 
-export function verifyTotpCode(secret: string, inputCode: string, window = 1, timeMs = Date.now()): boolean {
+export function verifyTotpCode(secret: string, inputCode: string, window = 2, timeMs = Date.now()): boolean {
   const clean = inputCode.replace(/\s|-/g, '')
   if (!/^\d{6}$/.test(clean)) return false
   for (let delta = -window; delta <= window; delta += 1) {
@@ -400,7 +400,7 @@ export function qrMatrix(text: string): boolean[][] {
   modules[7][8] = Boolean((fmt >>> 6) & 1)
   for (let i = 9; i < 15; i += 1) modules[14 - i][8] = Boolean((fmt >>> (14 - i)) & 1)
   for (let i = 0; i < 8; i += 1) modules[8][size - 1 - i] = Boolean((fmt >>> i) & 1)
-  for (let i = 0; i < 7; i += 1) modules[size - 7 + i][8] = Boolean((fmt >>> (14 - i)) & 1)
+  for (let i = 0; i < 7; i += 1) modules[size - 1 - i][8] = Boolean((fmt >>> (14 - i)) & 1)
 
   return modules
 }

@@ -225,7 +225,7 @@ export function enhanceAdmin(w: Window, context: Context) {
     const qrSvg = renderQrSvg(uri, 172)
     const recoveryCodes = generateRecoveryCodes(5)
     const overlay = d.createElement('div'); overlay.className = 'ovl'; overlay.id = 'ea-totp-modal'
-    overlay.innerHTML = `<section class="sheet ea" role="dialog" aria-modal="true" aria-label="Offline 2FA setup" style="width:min(740px,95%);padding:24px;border-radius:26px;gap:14px">
+    overlay.innerHTML = `<section class="sheet ea" role="dialog" aria-modal="true" aria-label="Offline 2FA setup" style="width:min(740px,95%);max-height:92%;overflow:auto;padding:24px;border-radius:26px;gap:14px">
       <div class="ea-row between">
         <div>
           <h2 style="margin:0 0 3px">Set up Offline 2FA (TOTP) · ${esc(expert.name)}</h2>
@@ -257,7 +257,7 @@ export function enhanceAdmin(w: Window, context: Context) {
             <div id="ea-totp-error" role="alert" style="font-size:12.5px;font-weight:600;color:#dc2626;min-height:18px"></div>
           </div>
           <div class="ea-row between">
-            <small style="font-size:11.5px;color:#64748b">Clock check: tablet &amp; phone clocks stay within ±30s (±1 step tolerance).</small>
+            <small style="font-size:11.5px;color:#64748b">Device clock: <b>${esc(new Date().toLocaleString())}</b> (±60s drift allowed — must match your phone’s date &amp; time).</small>
             <div class="ea-row">
               <button type="button" id="ea-totp-cancel">Cancel</button>
               <button type="button" id="ea-totp-activate" class="primary">Verify &amp; Activate 2FA</button>
@@ -266,7 +266,7 @@ export function enhanceAdmin(w: Window, context: Context) {
         </div>
       </div>
     </section>`
-    d.getElementById('stage')?.append(overlay)
+    ;(d.getElementById('stage') ?? d.body).append(overlay)
     overlay.querySelector<HTMLButtonElement>('#ea-totp-cancel')!.onclick = () => overlay.remove()
     overlay.querySelector<HTMLButtonElement>('#ea-totp-print-codes')!.onclick = () => {
       printRecoveryCodesSlip(w, expert.name, recoveryCodes, localStorage.getItem('tunaeye-station') ?? state.cfg.name)
@@ -307,11 +307,13 @@ export function enhanceAdmin(w: Window, context: Context) {
     }
   })
   body.querySelectorAll<HTMLButtonElement>('[data-setup-2fa]').forEach(el => el.onclick = () => {
-    const expert = expertGraders.find(item => item.id === el.dataset.setup2fa)
+    const id = el.getAttribute('data-setup-2fa')
+    const expert = expertGraders.find(item => item.id === id)
     if (expert) openTotpEnrollmentModal(expert)
   })
   body.querySelectorAll<HTMLButtonElement>('[data-disable-2fa]').forEach(el => el.onclick = () => {
-    const expert = expertGraders.find(item => item.id === el.dataset.disable2fa)
+    const id = el.getAttribute('data-disable-2fa')
+    const expert = expertGraders.find(item => item.id === id)
     if (!expert) return
     const modal = (w as Window & { eval: (s: string) => any }).eval('modal')
     modal({
