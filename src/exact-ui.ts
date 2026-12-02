@@ -21,6 +21,7 @@ import { printThermalReceipt, printTestReceipt, pairBluetoothPrinter, getConnect
 type Kiosk = Window & { eval: (text: string) => any }
 let session: Session = { ...initialSession }
 let sessionId = createId(), order: number | null = null, capturing = false
+let flaggedAlertShownForSession = ''
 let tabletEntry = false
 let receiptSkipped = false
 const previews: Record<string, string> = {}
@@ -694,14 +695,14 @@ const runtime = {
           if (isFlagged) {
             if (chip) {
               chip.className = 'v5c c-am'
-              chip.innerHTML = `<i></i>${decision.provisional ? 'PROVISIONAL · FLAGGED FOR OVERRIDE' : 'FLAGGED FOR MANUAL OVERRIDE'}`
+              chip.innerHTML = `<i></i>${decision.provisional ? 'PROVISIONAL · OVERRIDES – REQUIRES MANUAL VERIFICATION' : 'OVERRIDES – REQUIRES MANUAL VERIFICATION'}`
             }
             const med = d.querySelector<HTMLElement>('.med5')
             if (med && !d.getElementById('te-flagged-disclaimer')) {
               const disc = d.createElement('div')
               disc.id = 'te-flagged-disclaimer'
               disc.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,.34);border:1px solid rgba(255,255,255,.42);color:#fef08a;font:700 11.5px/1.2 Inter,system-ui,sans-serif;letter-spacing:.01em;margin:8px auto 2px;align-self:center;white-space:nowrap'
-              disc.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Ask a registered expert grader to verify</span>`
+              disc.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Overrides – Requires Manual Verification</span>`
               const gs = med.querySelector('.gs5')
               if (gs) gs.after(disc)
               else med.append(disc)
@@ -710,6 +711,51 @@ const runtime = {
               ovBtn.style.borderColor = '#f59e0b'
               ovBtn.style.background = '#fffbeb'
               ovBtn.style.color = '#92400e'
+            }
+            const alertKey = `${sessionId}:${coreRes?.originalConfidence ?? ''}:${tailRes?.originalConfidence ?? ''}`
+            if (flaggedAlertShownForSession !== alertKey && !d.getElementById('te-manual-verify-alert')) {
+              flaggedAlertShownForSession = alertKey
+              const avgConf = decision.confidence != null ? `${Number(decision.confidence).toFixed(1)}%` : '—'
+              const thresholdLabel = decision.provisional ? '60%' : `${ACCEPT_CONFIDENCE}%`
+              const ovAlert = d.createElement('div')
+              ovAlert.className = 'ovl'
+              ovAlert.id = 'te-manual-verify-alert'
+              ovAlert.innerHTML = `<section class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="mv-title" style="width:min(560px,94%);padding:26px 28px;border-radius:28px;background:#fff;color:#0f172a;font-family:Inter,system-ui,sans-serif;box-shadow:0 28px 64px -18px rgba(15,23,42,.38);border:1px solid #fde68a">
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+                  <div style="width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #f59e0b;color:#b45309;display:grid;place-items:center;flex:none">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  </div>
+                  <div>
+                    <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#fffbeb;border:1px solid #fcd34d;color:#b45309;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px">Confidence Threshold Alert · Below ${thresholdLabel}</div>
+                    <h2 id="mv-title" style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.025em;line-height:1.18;color:#0f172a">Overrides – Requires Manual Verification</h2>
+                  </div>
+                </div>
+                <p style="margin:0 0 14px;font-size:13.5px;line-height:1.5;color:#475569">The AI model could not confidently determine the exact tuna grade above the <b>${thresholdLabel}</b> confidence threshold. Call a registered <b>Expert Grader</b> to inspect the sample and verify or override the final grade.</p>
+                <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px">
+                  <div style="padding:11px 12px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0">
+                    <div style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Sashibo Core</div>
+                    <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:3px">Grade ${coreRes?.originalGrade ?? '—'} · ${coreRes?.originalConfidence != null ? `${coreRes.originalConfidence.toFixed(1)}%` : '—'}</div>
+                  </div>
+                  <div style="padding:11px 12px;border-radius:14px;background:#f8fafc;border:1px solid #e2e8f0">
+                    <div style="font-size:10.5px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.05em">Tail-Cut</div>
+                    <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:3px">${tailRes?.originalGrade ? `Grade ${tailRes.originalGrade} · ${tailRes.originalConfidence != null ? `${tailRes.originalConfidence.toFixed(1)}%` : '—'}` : 'Not available'}</div>
+                  </div>
+                  <div style="padding:11px 12px;border-radius:14px;background:#fffbeb;border:1px solid #fcd34d">
+                    <div style="font-size:10.5px;font-weight:700;color:#b45309;text-transform:uppercase;letter-spacing:.05em">Confidence</div>
+                    <div style="font-size:15px;font-weight:800;color:#92400e;margin-top:3px">${avgConf} &lt; ${thresholdLabel}</div>
+                  </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:10px">
+                  <button type="button" id="mv-view" class="xbn bo" style="width:100%;height:48px;border-radius:999px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">View Grade Card</button>
+                  <button type="button" id="mv-override" class="xpr" style="width:100%;height:48px;border-radius:999px;font-size:14px;font-weight:700;background:linear-gradient(135deg,#d97706,#b45309);box-shadow:0 12px 24px -10px rgba(180,83,9,.55);display:inline-flex;align-items:center;justify-content:center">Open Expert Override</button>
+                </div>
+              </section>`
+              ;(d.getElementById('stage') ?? d.body).append(ovAlert)
+              ovAlert.querySelector<HTMLButtonElement>('#mv-view')!.onclick = () => ovAlert.remove()
+              ovAlert.querySelector<HTMLButtonElement>('#mv-override')!.onclick = () => {
+                ovAlert.remove()
+                void runtime.override(w)
+              }
             }
           }
           button.onclick = () => { if (decision.next === 'print' || decision.grade || prelim) api(w).go('receipt') }
