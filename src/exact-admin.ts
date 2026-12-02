@@ -116,12 +116,12 @@ export function enhanceAdmin(w: Window, context: Context) {
     case 'prices': html = section('A fair price for every grade.', `<div class="ea-form" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${(['A', 'B', 'C'] as Grade[]).map(grade => `<label>Grade ${grade} · PHP / kg<input id="ea-price-${grade}" type="number" min="0" step="0.01" value="${loadPriceSchedule()[grade]}"></label>`).join('')}</div><div class="ea-row" style="margin-top:20px">${button('ea-prices-save', 'Save price schedule', true)}</div>`, 'Save locally first, then verify the schedule in Supabase. Historical records keep their saved rate.'); break
     case 'graders': html = section(
       'Authorized expert graders',
-      `<div class="ea-row" style="gap:10px;align-items:center"><input id="ea-grader-name" aria-label="Expert grader full name" placeholder="Expert grader full name" maxlength="160" style="flex:1;min-width:190px"><input id="ea-grader-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" aria-label="4-digit override PIN" placeholder="4-digit PIN" style="width:136px"><label style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#182842;cursor:pointer;white-space:nowrap"><input id="ea-grader-2fa" type="checkbox" style="width:18px;height:18px;min-height:18px;margin:0;accent-color:#2159e8">Require Offline 2FA (TOTP)</label>${button('ea-grader-add', 'Register expert grader', true)}</div>${expertGraders.length ? expertGraders.map(expert => { const count = records.filter(r => r.grader.trim().toLocaleLowerCase() === expert.name.trim().toLocaleLowerCase()).length; const overrides = records.filter(r => r.result?.overrideActor?.trim().toLocaleLowerCase() === expert.name.trim().toLocaleLowerCase()).length; const isCurrent = activeGrader && activeGrader.toLocaleLowerCase() === expert.name.trim().toLocaleLowerCase(); const totpOn = Boolean(expert.totpEnabled && expert.totpSecret); return `<div class="ea-row between" style="border-top:1px solid #e3eaf8;margin-top:15px;padding-top:15px"><div><b>${esc(expert.name)}</b> <span class="ea-badge synced">Override PIN set</span> ${totpOn ? '<span class="ea-badge synced" style="background:#dbeafe;color:#1d4ed8">Offline 2FA (TOTP) ✓</span>' : '<span class="ea-badge" style="background:#f1f5f9;color:#475569">PIN only</span>'}${isCurrent ? ' <span class="ea-badge">Currently at station</span>' : ''}<small style="display:block;color:#64738d;margin-top:2px">${count} scan${count === 1 ? '' : 's'} · ${overrides} override${overrides === 1 ? '' : 's'} authorized${totpOn ? ` · ${(expert.recoveryCodeHashes ?? []).length} recovery codes left` : ''}</small></div><div class="ea-row">${totpOn ? `<button data-disable-2fa="${esc(expert.id)}">Disable 2FA</button>` : `<button data-setup-2fa="${esc(expert.id)}">Set up Offline 2FA</button>`}${count > 0 ? `<button data-grader-records="${esc(expert.name)}">View records</button>` : ''}<button data-remove-expert="${esc(expert.id)}" aria-label="Remove ${esc(expert.name)}">Remove</button></div></div>` }).join('') : '<div class="ea-empty">No expert graders registered yet. Add an expert grader with a 4-digit PIN to authorize manual overrides.</div>'}`,
-      'Only expert graders registered here can be selected in the Manual Override modal and authorize grades with their personal 4-digit PIN (plus optional 100% offline TOTP 2FA).'
+      `<div class="ea-row" style="gap:10px;align-items:center"><input id="ea-grader-name" aria-label="Expert grader full name" placeholder="Expert grader full name" maxlength="160" style="flex:1;min-width:190px"><input id="ea-grader-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" aria-label="4-digit override PIN" placeholder="4-digit PIN" style="width:136px"><label style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#182842;cursor:pointer;white-space:nowrap"><input id="ea-grader-2fa" type="checkbox" style="width:18px;height:18px;min-height:18px;margin:0;accent-color:#2159e8">Require 2-Step Code</label>${button('ea-grader-add', 'Register expert grader', true)}</div>${expertGraders.length ? expertGraders.map(expert => { const count = records.filter(r => r.grader.trim().toLocaleLowerCase() === expert.name.trim().toLocaleLowerCase()).length; const overrides = records.filter(r => r.result?.overrideActor?.trim().toLocaleLowerCase() === expert.name.trim().toLocaleLowerCase()).length; const isCurrent = activeGrader && activeGrader.toLocaleLowerCase() === expert.name.trim().toLocaleLowerCase(); const totpOn = Boolean(expert.totpEnabled && expert.totpSecret); return `<div class="ea-row between" style="border-top:1px solid #e3eaf8;margin-top:15px;padding-top:15px"><div><b>${esc(expert.name)}</b> <span class="ea-badge synced">PIN set</span> ${totpOn ? '<span class="ea-badge synced" style="background:#dbeafe;color:#1d4ed8">2-Step Code Active ✓</span>' : '<span class="ea-badge" style="background:#f1f5f9;color:#475569">PIN only</span>'}${isCurrent ? ' <span class="ea-badge">At station</span>' : ''}<small style="display:block;color:#64738d;margin-top:2px">${count} scan${count === 1 ? '' : 's'} · ${overrides} override${overrides === 1 ? '' : 's'} approved${totpOn ? ` · ${(expert.recoveryCodeHashes ?? []).length} backup codes left` : ''}</small></div><div class="ea-row">${totpOn ? `<button data-disable-2fa="${esc(expert.id)}">Turn off 2-Step</button>` : `<button data-setup-2fa="${esc(expert.id)}">Set up 2-Step Code</button>`}${count > 0 ? `<button data-grader-records="${esc(expert.name)}">View records</button>` : ''}<button data-remove-expert="${esc(expert.id)}" aria-label="Remove ${esc(expert.name)}">Remove</button></div></div>` }).join('') : '<div class="ea-empty">No expert graders are registered. Add an expert grader with a 4-digit PIN to approve manual overrides.</div>'}`,
+      'Only expert graders on this list can approve a grade override with their 4-digit PIN and optional offline 6-digit code.'
     ) + section(
-      'Station operators (scan-only)',
-      scanOnlyOperators.length ? scanOnlyOperators.map(name => { const count = records.filter(r => r.grader.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase()).length; const isCurrent = activeGrader && activeGrader.toLocaleLowerCase() === name.trim().toLocaleLowerCase(); return `<div class="ea-row between" style="border-top:1px solid #e3eaf8;margin-top:14px;padding-top:14px"><div><b>${esc(name)}</b> <span class="ea-badge">Operator · Scan only</span>${isCurrent ? ' <span class="ea-badge synced">Currently at station</span>' : ''}<small style="display:block;color:#64738d;margin-top:2px">${count} sample${count === 1 ? '' : 's'} scanned</small></div><div class="ea-row">${count > 0 ? `<button data-grader-records="${esc(name)}">View records</button>` : ''}<button data-remove-operator="${esc(name)}" aria-label="Remove ${esc(name)}">Remove</button></div></div>` }).join('') : '<div class="ea-empty">No scan-only operators recorded yet. Any worker can operate the station, while only registered experts above can override.</div>',
-      'Workers who signed in to run normal scans. They must call a registered Expert Grader above to authorize any override.'
+      'Station operators (scan only)',
+      scanOnlyOperators.length ? scanOnlyOperators.map(name => { const count = records.filter(r => r.grader.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase()).length; const isCurrent = activeGrader && activeGrader.toLocaleLowerCase() === name.trim().toLocaleLowerCase(); return `<div class="ea-row between" style="border-top:1px solid #e3eaf8;margin-top:14px;padding-top:14px"><div><b>${esc(name)}</b> <span class="ea-badge">Operator · Scan only</span>${isCurrent ? ' <span class="ea-badge synced">At station</span>' : ''}<small style="display:block;color:#64738d;margin-top:2px">${count} sample${count === 1 ? '' : 's'} scanned</small></div><div class="ea-row">${count > 0 ? `<button data-grader-records="${esc(name)}">View records</button>` : ''}<button data-remove-operator="${esc(name)}" aria-label="Remove ${esc(name)}">Remove</button></div></div>` }).join('') : '<div class="ea-empty">No scan-only operators yet. Any worker can scan fish. Only registered expert graders above can approve overrides.</div>',
+      'Workers who scan fish at this station. They must call a registered Expert Grader above to approve an override.'
     ); break
     case 'devices': {
       const pi = getPiSettings()
@@ -228,39 +228,39 @@ export function enhanceAdmin(w: Window, context: Context) {
     overlay.innerHTML = `<section class="sheet ea" role="dialog" aria-modal="true" aria-label="Offline 2FA setup" style="width:min(740px,95%);max-height:92%;overflow:auto;padding:24px;border-radius:26px;gap:14px">
       <div class="ea-row between">
         <div>
-          <h2 style="margin:0 0 3px">Set up Offline 2FA (TOTP) · ${esc(expert.name)}</h2>
-          <p style="margin:0;font-size:13px">100% offline RFC 6238 verification — works with Google Authenticator, Authy, or Apple Passwords without internet.</p>
+          <h2 style="margin:0 0 3px">Set up Offline 2-Step Code · ${esc(expert.name)}</h2>
+          <p style="margin:0;font-size:13px">Works offline with Google Authenticator, Authy, or Apple Passwords. No internet is needed.</p>
         </div>
-        <span class="ea-badge synced" style="background:#dbeafe;color:#1d4ed8">Offline Ready</span>
+        <span class="ea-badge synced" style="background:#dbeafe;color:#1d4ed8">Works Offline</span>
       </div>
       <div style="display:grid;grid-template-columns:210px 1fr;gap:18px;align-items:start">
         <div style="padding:14px;border-radius:20px;background:#f8faff;border:1px solid #dbe6fa;text-align:center">
           <div style="display:inline-block;padding:8px;border-radius:14px;background:#fff;border:1px solid #e2e8f0">${qrSvg}</div>
-          <div style="margin-top:8px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em">Manual Key (Base32)</div>
+          <div style="margin-top:8px;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em">Manual Setup Key</div>
           <code id="ea-totp-secret" data-secret="${esc(secret)}" style="display:block;margin-top:4px;font:700 11.5px/1.35 ui-monospace,Consolas,monospace;color:#0f172a;word-break:break-all">${esc(formatBase32Secret(secret))}</code>
         </div>
         <div style="display:grid;gap:12px">
           <div style="padding:13px 15px;border-radius:16px;background:#fffbeb;border:1px solid #fde68a">
             <div class="ea-row between" style="margin-bottom:6px">
-              <b style="font-size:13px;color:#92400e">5 Single-Use Offline Recovery Codes</b>
+              <b style="font-size:13px;color:#92400e">5 Single-Use Backup Codes</b>
               <button type="button" id="ea-totp-print-codes" style="min-height:32px;padding:4px 12px;font-size:12px;background:#fff;border-color:#fcd34d;color:#92400e">Print 58mm slip</button>
             </div>
             <div id="ea-totp-recovery-list" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font:700 12.5px ui-monospace,Consolas,monospace;color:#78350f">
               ${recoveryCodes.map(c => `<span style="padding:5px 8px;border-radius:8px;background:#fff;border:1px solid #fde68a;text-align:center">${esc(c)}</span>`).join('')}
             </div>
-            <small style="display:block;margin-top:6px;font-size:11.5px;color:#92400e">Use a backup code if the expert’s phone battery dies at the dock. Each code works once.</small>
+            <small style="display:block;margin-top:6px;font-size:11.5px;color:#92400e">Use a backup code if your phone battery dies at the dock. Each code works one time.</small>
           </div>
           <div style="display:grid;gap:6px">
-            <label style="font-size:13px;font-weight:600;color:#182842">Scan the QR code, then enter the 6-digit code to activate
+            <label style="font-size:13px;font-weight:600;color:#182842">Scan the QR code, then enter the 6-digit code
               <input id="ea-totp-verify-input" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" style="font:700 20px ui-monospace,Consolas,monospace;letter-spacing:.22em;text-align:center">
             </label>
             <div id="ea-totp-error" role="alert" style="font-size:12.5px;font-weight:600;color:#dc2626;min-height:18px"></div>
           </div>
           <div class="ea-row between">
-            <small style="font-size:11.5px;color:#64748b">Device clock: <b>${esc(new Date().toLocaleString())}</b> (±60s drift allowed — must match your phone’s date &amp; time).</small>
+            <small style="font-size:11.5px;color:#64748b">Device clock: <b>${esc(new Date().toLocaleString())}</b>. Make sure this device and your phone show the same date and time.</small>
             <div class="ea-row">
               <button type="button" id="ea-totp-cancel">Cancel</button>
-              <button type="button" id="ea-totp-activate" class="primary">Verify &amp; Activate 2FA</button>
+              <button type="button" id="ea-totp-activate" class="primary">Verify &amp; Turn On</button>
             </div>
           </div>
         </div>
