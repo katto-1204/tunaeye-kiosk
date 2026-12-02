@@ -347,7 +347,7 @@ const runtime = {
       </div>
       <div style="display:grid;gap:10px;padding:15px;border-radius:20px;background:#f7faff;border:1px solid #e3ebf8">
         <div style="text-align:center">
-          <div style="font-size:11.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em">Step 1 · Expert PIN</div>
+          <div style="font-size:11.5px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em">Factor 1 · Expert PIN</div>
           <div id="ov-pin-who" style="font-size:12.5px;font-weight:700;color:#1d4ed8;margin-top:3px">${experts.length ? `PIN for ${escHtml(selectedExpertName())}` : 'No expert registered'}</div>
           <div id="ov-pin-dots" style="display:flex;justify-content:center;gap:10px;margin:8px 0 2px">${[0, 1, 2, 3].map(() => `<span style="width:14px;height:14px;border-radius:50%;border:2px solid #cbd9ef;background:#fff;display:inline-block"></span>`).join('')}</div>
         </div>
@@ -356,10 +356,10 @@ const runtime = {
         </div>
         <div id="ov-totp-wrap" style="display:${selectedNeeds2fa() ? 'grid' : 'none'};gap:5px;padding-top:6px;border-top:1px dashed #cbd9ef">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
-            <span style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em">Step 2 · 6-Digit Code</span>
-            <span style="font-size:10px;font-weight:700;color:#1d4ed8;background:#dbeafe;padding:2px 7px;border-radius:999px">App or Backup</span>
+            <span style="font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.04em">Factor 2 · Offline 2FA</span>
+            <span style="font-size:10px;font-weight:700;color:#1d4ed8;background:#dbeafe;padding:2px 7px;border-radius:999px">TOTP / Backup</span>
           </div>
-          <input class="fi" id="ov-totp-code" inputmode="text" maxlength="10" autocomplete="one-time-code" placeholder="6-digit code or backup code" style="height:40px;font:700 15px ui-monospace,Consolas,monospace;text-align:center;letter-spacing:.12em;background:#fff">
+          <input class="fi" id="ov-totp-code" inputmode="text" maxlength="10" autocomplete="one-time-code" placeholder="6-digit code or XXXX-XXXX" style="height:40px;font:700 15px ui-monospace,Consolas,monospace;text-align:center;letter-spacing:.12em;background:#fff">
         </div>
         <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-top:2px">
           <button type="button" class="xbn bo" id="expert-cancel" style="width:100%;height:42px;border-radius:999px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;text-align:center">Cancel</button>
@@ -528,7 +528,7 @@ const runtime = {
             notice.id = 'te-food-safety-banner'
             notice.setAttribute('role', 'note')
             notice.style.cssText = 'display:inline-flex;align-items:center;gap:9px;max-width:740px;padding:7px 14px;border-radius:999px;background:rgba(255,251,235,.94);border:1px solid #fcd34d;color:#78350f;font:500 12px/1.3 Inter,system-ui,sans-serif;box-shadow:0 8px 20px -12px rgba(180,83,9,.28);backdrop-filter:blur(8px)'
-            notice.innerHTML = `<span style="width:22px;height:22px;border-radius:999px;background:#fef3c7;color:#b45309;display:grid;place-items:center;flex:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span><span><b style="color:#92400e">Food Safety:</b> Clean the chamber between fish. TunaEye checks visual quality only. It does not test for spoilage or food safety.</span>`
+            notice.innerHTML = `<span style="width:22px;height:22px;border-radius:999px;background:#fef3c7;color:#b45309;display:grid;place-items:center;flex:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span><span><b style="color:#92400e">Food Safety:</b> Sanitize chamber surfaces between fish · Visual quality assist only (not a histamine/spoilage test).</span>`
             foot.append(spacer, notice)
           }
         }
@@ -726,7 +726,7 @@ const runtime = {
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                   </div>
                   <div>
-                    <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#fffbeb;border:1px solid #fcd34d;color:#b45309;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px">Below ${thresholdLabel} Confidence Limit</div>
+                    <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#fffbeb;border:1px solid #fcd34d;color:#b45309;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px">Confidence Threshold Alert · Below ${thresholdLabel}</div>
                     <h2 id="mv-title" style="margin:0;font-size:22px;font-weight:800;letter-spacing:-.025em;line-height:1.18;color:#0f172a">Overrides – Requires Manual Verification</h2>
                   </div>
                 </div>
@@ -1686,7 +1686,7 @@ const runtime = {
               const note = d.createElement('div')
               note.id = 'te-rcpt-safety'
               note.style.cssText = 'margin-top:8px;padding-top:6px;border-top:1px dashed #cbd5e1;text-align:center;font-size:9.5px;line-height:1.3;color:#64748b'
-              note.textContent = 'Visual quality check only · Not a food safety test.'
+              note.textContent = 'Visual quality assist only · Not a food-safety test.'
               pb.append(note)
             }
           }

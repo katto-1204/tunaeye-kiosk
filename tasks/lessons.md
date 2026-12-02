@@ -54,3 +54,6 @@
 - Offline sync feedback must describe waiting for internet, identify captured images as saved locally until verified synced, and announce confirmed internet recovery without treating a Wi-Fi event as cloud availability.
 
 - When a request says “demo mode,” verify whether it means a complete hardware-free product walkthrough rather than a single screen or a visual scenario selector. Keep the end-to-end entry point explicit and test it from the public landing page through completion.
+
+## Scoped copy edits (2026-12-02)
+- When the user asks to rewrite a specific text element (such as one alert's subtext), edit ONLY that exact element. Do not expand copy changes into unrelated dialogs, labels, or files unless explicitly asked.

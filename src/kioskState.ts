@@ -146,9 +146,9 @@ export function decisionFor(state: Session): FinalDecision {
   if (bothBelowThreshold || avgConfidence < ACCEPT_CONFIDENCE || severeDisagreement) {
     const predicted = sashibo.originalGrade && tail.originalGrade ? combineGrades(sashibo, tail).grade : (sashibo.originalGrade ?? tail.originalGrade ?? 'B')
     const reason = severeDisagreement
-      ? `Core (Grade ${sashibo.originalGrade}, ${sashibo.originalConfidence ?? '—'}%) and Tail-Cut (Grade ${tail.originalGrade}, ${tail.originalConfidence ?? '—'}%) do not match.`
-      : `The grade score (${avgConfidence.toFixed(1)}%) is below the ${ACCEPT_CONFIDENCE}% limit.`
-    return { grade: predicted, confidence: Math.round(avgConfidence * 10) / 10, source: 'expert-needed', title: `Grade ${predicted}`, detail: `${reason} A registered expert grader must check and confirm or change the grade.`, reviewFlagged: true, next: 'print' }
+      ? `Severe model disagreement: Sashibo Core (Grade ${sashibo.originalGrade}, ${sashibo.originalConfidence ?? '—'}%) vs Tail-Cut (Grade ${tail.originalGrade}, ${tail.originalConfidence ?? '—'}%).`
+      : `Combined confidence (${avgConfidence.toFixed(1)}%) is below the ${ACCEPT_CONFIDENCE}% threshold (Core ${sashibo.originalConfidence ?? '—'}%, Tail ${tail.originalConfidence ?? '—'}%).`
+    return { grade: predicted, confidence: Math.round(avgConfidence * 10) / 10, source: 'expert-needed', title: `Grade ${predicted}`, detail: `${reason} Flagged for manual override by a registered expert grader.`, reviewFlagged: true, next: 'print' }
   }
   if (sashibo.originalGrade && tail.originalGrade) {
     if (sashibo.originalGrade === tail.originalGrade) {
