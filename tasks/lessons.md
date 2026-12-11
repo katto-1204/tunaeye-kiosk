@@ -57,3 +57,6 @@
 
 ## Scoped copy edits (2026-12-02)
 - When the user asks to rewrite a specific text element (such as one alert's subtext), edit ONLY that exact element. Do not expand copy changes into unrelated dialogs, labels, or files unless explicitly asked.
+
+## Formal Word documents (2026-12-12)
+- When asked for a formal document, use plain black-and-white formatting (Times New Roman 12 pt, no colored banners/headers/fills) unless styling is requested. Never include raw Git commit logs or internal/removed debug toggles in formal reports.
